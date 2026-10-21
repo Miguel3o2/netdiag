@@ -1,0 +1,70 @@
+! ============================================================
+! SW-ACCESS — Catalyst 2960
+! Role: Access layer switch, end-device ports
+! ============================================================
+
+hostname SW-ACCESS
+no ip domain-lookup
+enable secret cisco123
+!
+vtp domain SMALL-OFFICE
+vtp mode client
+!
+! VLANs learned via VTP from SW-CORE
+! Manual entry here for Packet Tracer (PT VTP is limited):
+vlan 10
+ name MGMT
+vlan 20
+ name STAFF
+vlan 30
+ name GUEST
+vlan 99
+ name NATIVE
+!
+! ── Interfaces ────────────────────────────────────────────
+interface GigabitEthernet0/1
+ description Trunk to SW-CORE
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,20,30,99
+ no shutdown
+!
+interface FastEthernet0/1
+ description PC-STAFF1
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ no shutdown
+!
+interface FastEthernet0/2
+ description PC-STAFF2
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ no shutdown
+!
+interface FastEthernet0/3
+ description PC-GUEST1
+ switchport mode access
+ switchport access vlan 30
+ spanning-tree portfast
+ no shutdown
+!
+interface FastEthernet0/4
+ description PC-MGMT
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ no shutdown
+!
+! Management SVI
+interface Vlan10
+ description Management SVI
+ ip address 192.168.10.3 255.255.255.0
+ no shutdown
+!
+ip default-gateway 192.168.10.1
+!
+spanning-tree mode rapid-pvst
+!
+end

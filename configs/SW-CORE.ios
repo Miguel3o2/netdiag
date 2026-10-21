@@ -1,0 +1,57 @@
+! ============================================================
+! SW-CORE — Catalyst 2960
+! Role: Core switch, trunk to R1, trunk to SW-ACCESS
+! ============================================================
+
+hostname SW-CORE
+no ip domain-lookup
+enable secret cisco123
+!
+vtp domain SMALL-OFFICE
+vtp mode server
+!
+! ── VLANs ─────────────────────────────────────────────────
+vlan 10
+ name MGMT
+vlan 20
+ name STAFF
+vlan 30
+ name GUEST
+vlan 99
+ name NATIVE
+!
+! ── Interfaces ────────────────────────────────────────────
+interface GigabitEthernet0/1
+ description Trunk to R1
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,20,30,99
+ no shutdown
+!
+interface GigabitEthernet0/2
+ description Trunk to SW-ACCESS
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,20,30,99
+ no shutdown
+!
+interface FastEthernet0/1
+ description SRV-DHCP
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ no shutdown
+!
+! Management SVI
+interface Vlan10
+ description Management SVI
+ ip address 192.168.10.2 255.255.255.0
+ no shutdown
+!
+ip default-gateway 192.168.10.1
+!
+! ── Spanning Tree ─────────────────────────────────────────
+spanning-tree mode rapid-pvst
+spanning-tree vlan 10,20,30,99 priority 4096
+!
+end

@@ -1,0 +1,4 @@
+# NetDiag uses Python stdlib only, no external dependencies.
+# Python 3.10+ required (uses match-case-compatible dataclasses, 3.9+ type hints).
+# Optional, for running tests with pytest instead of the built-in runner:
+# pytest>=7.0

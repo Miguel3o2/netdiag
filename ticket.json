@@ -1,0 +1,26 @@
+{
+  "generated_at": "2026-10-21T09:00:02.235514",
+  "topology": "small-office",
+  "summary": {
+    "checks_run": 10,
+    "checks_passed": 9,
+    "checks_failed": 1,
+    "fault_count": 1,
+    "critical": 1,
+    "healthy": false
+  },
+  "faults": [
+    {
+      "code": "OSPF_NEIGHBOR_DOWN",
+      "layer": "L3_NETWORK",
+      "severity": "critical",
+      "device": "R1",
+      "context": "OSPF neighbor 203.0.113.1 on Gi0/0 is DOWN (expected FULL)",
+      "detail": {
+        "neighbor_id": "203.0.113.1",
+        "interface": "Gi0/0",
+        "state": "DOWN"
+      }
+    }
+  ]
+}

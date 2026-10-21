@@ -1,0 +1,80 @@
+! ============================================================
+! R1 — ISR 4321
+! Role: Inter-VLAN routing, OSPF area 0, NAT overload, DHCP
+! ============================================================
+
+hostname R1
+no ip domain-lookup
+enable secret cisco123
+!
+! ── Interfaces ────────────────────────────────────────────
+interface GigabitEthernet0/0
+ description WAN -- uplink to ISP
+ ip address 203.0.113.2 255.255.255.252
+ ip nat outside
+ no shutdown
+!
+interface GigabitEthernet0/1
+ description Trunk to SW-CORE
+ ip nat inside
+ no shutdown
+!
+! Router-on-a-stick sub-interfaces for inter-VLAN routing
+interface GigabitEthernet0/1.10
+ description VLAN 10 -- Management
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+!
+interface GigabitEthernet0/1.20
+ description VLAN 20 -- Staff
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+!
+interface GigabitEthernet0/1.30
+ description VLAN 30 -- Guest
+ encapsulation dot1Q 30
+ ip address 192.168.30.1 255.255.255.0
+!
+interface GigabitEthernet0/1.99
+ description VLAN 99 -- Native (untagged)
+ encapsulation dot1Q 99 native
+!
+! ── Routing ───────────────────────────────────────────────
+router ospf 1
+ router-id 1.1.1.1
+ network 203.0.113.0 0.0.0.3 area 0
+ default-information originate always
+!
+! ── DHCP ──────────────────────────────────────────────────
+ip dhcp excluded-address 192.168.20.1 192.168.20.100
+ip dhcp excluded-address 192.168.30.1
+!
+ip dhcp pool POOL-STAFF
+ network 192.168.20.0 255.255.255.0
+ default-router 192.168.20.1
+ dns-server 192.168.10.10
+ lease 1
+!
+ip dhcp pool POOL-GUEST
+ network 192.168.30.0 255.255.255.0
+ default-router 192.168.30.1
+ dns-server 8.8.8.8
+ lease 0 12
+!
+! ── NAT ───────────────────────────────────────────────────
+ip access-list standard NAT-PAT
+ permit 192.168.0.0 0.0.255.255
+!
+ip nat inside source list NAT-PAT interface GigabitEthernet0/0 overload
+!
+! ── ACLs ──────────────────────────────────────────────────
+ip access-list extended GUEST-RESTRICT
+ remark Block guest VLAN from reaching staff VLAN
+ deny   ip 192.168.30.0 0.0.0.255 192.168.20.0 0.0.0.255
+ remark Permit all other traffic
+ permit ip any any
+!
+interface GigabitEthernet0/1.30
+ ip access-group GUEST-RESTRICT out
+!
+end

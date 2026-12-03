@@ -75,7 +75,7 @@ def _inject_native_vlan_mismatch(topo: Topology) -> Topology:
 def _inject_ip_subnet_wrong(topo: Topology) -> Topology:
     t = copy.deepcopy(topo)
     dev = t.devices["PC-STAFF1"]
-    dev.interfaces["Fa0"].ip = "192.168.21.101/24"  # wrong subnet
+    dev.interfaces["Fa0"].ip = "192.168.21.101/24"
     return t
 
 

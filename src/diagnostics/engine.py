@@ -12,7 +12,6 @@ from src.models import (
 CheckFn = Callable[[Topology], list[Fault]]
 
 
-#  Check registry 
 
 _CHECKS: list[CheckFn] = []
 
